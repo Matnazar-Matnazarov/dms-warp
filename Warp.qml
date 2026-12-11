@@ -190,7 +190,16 @@ PluginComponent {
 
     // ── Bar ──
     pillClickAction: () => root.toggle()
-    pillRightClickAction: () => root.triggerPopout()
+    pillRightClickAction: () => root.openOwnPopout()
+
+    // Opens this plugin's own popout even when a click action is set
+    // (PluginComponent.triggerPopout() runs pillClickAction if there is one).
+    function openOwnPopout() {
+        const action = pillClickAction;
+        pillClickAction = null;
+        triggerPopout();
+        pillClickAction = action;
+    }
     popoutWidth: 380
     conditionVisible: !(hideWhenDisconnected && !connected && !connecting)
 
