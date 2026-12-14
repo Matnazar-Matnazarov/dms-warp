@@ -135,6 +135,8 @@ PluginComponent {
 
     property bool popoutOpen: false
     onPopoutOpenChanged: if (popoutOpen) refresh()
+    // An error from the last action says nothing once the connection has moved on.
+    onStatusChanged: lastError = ""
 
     // ── Live status stream ──
     property Process listener: Process {
