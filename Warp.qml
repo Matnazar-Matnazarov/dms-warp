@@ -63,7 +63,7 @@ PluginComponent {
         run(["-j", "status"], (code, out) => {
             const j = parseJson(out);
             if (code !== 0 || !j) {
-                available = code !== 127 && out.indexOf("not found") === -1 ? available : false;
+                if (code === 127) available = false;
                 return;
             }
             available = true;
@@ -183,6 +183,11 @@ PluginComponent {
             stdout: StdioCollector { onStreamFinished: { proc.out = text; proc.step(); } }
             stderr: StdioCollector { onStreamFinished: { proc.err = text; proc.step(); } }
             onExited: exitCode => { proc.code = exitCode; proc.step(); }
+
+            // A program that cannot be started reports no exit, only that it stopped running.
+            property bool launched: false
+            onStarted: launched = true
+            onRunningChanged: if (!running && !launched) finished(127, "warp-cli not found")
         }
     }
 
